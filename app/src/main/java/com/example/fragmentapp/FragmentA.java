@@ -4,20 +4,31 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavDirections;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import com.example.fragmentapp.databinding.FragmentABinding;
 import java.util.Arrays;
 import java.util.List;
+
 public class FragmentA extends Fragment {
-    RecyclerView recyclerView;
+    private FragmentABinding binding;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_a, container, false);
-        recyclerView = view.findViewById(R.id.recyclerAnimals);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding = FragmentABinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        binding.recyclerAnimals.setLayoutManager(new LinearLayoutManager(getContext()));
         List<String> animals = Arrays.asList(
                 "Perro",
                 "Gato",
@@ -26,19 +37,18 @@ public class FragmentA extends Fragment {
                 "Mapache",
                 "Therian"
         );
+
         AnimalAdapter adapter = new AnimalAdapter(animals, animal -> {
-            FragmentB fragmentB = new FragmentB();
-            Bundle bundle = new Bundle();
-            bundle.putString("animal", animal);
-            fragmentB.setArguments(bundle);
-            requireActivity()
-                    .getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, fragmentB)
-                    .addToBackStack(null)
-                    .commit();
+            NavDirections action =
+                FragmentADirections.actionFragmentAToFragmentB(animal);
+            Navigation.findNavController(view).navigate(action);
         });
-        recyclerView.setAdapter(adapter);
-        return view;
+        binding.recyclerAnimals.setAdapter(adapter);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }
